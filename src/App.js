@@ -1,23 +1,74 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState, useEffect } from "react";
+import StudentTable from "./components/StudentTable";
+import StudentForm from "./components/StudentForm";
+import { initialStudents } from "./data";
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
 
 function App() {
+
+  const [students, setStudents] = useState([]);
+  const [editing, setEditing] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setTimeout(() => {
+      setStudents(initialStudents);
+      setLoading(false);
+    }, 1000);
+  }, []);
+
+  const addStudent = (student) => {
+    student.id = Date.now();
+    setStudents([...students, student]);
+  };
+
+  const updateStudent = (updatedStudent) => {
+    setStudents(
+      students.map((s) => (s.id === updatedStudent.id ? updatedStudent : s))
+    );
+    setEditing(null);
+  };
+
+  const deleteStudent = (id) => {
+    if (window.confirm("Delete this student?")) {
+      setStudents(students.filter((s) => s.id !== id));
+    }
+  };
+
+  const downloadExcel = () => {
+    const worksheet = XLSX.utils.json_to_sheet(students);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Students");
+
+    const excelBuffer = XLSX.write(workbook, {
+      bookType: "xlsx",
+      type: "array",
+    });
+
+    const file = new Blob([excelBuffer], { type: "application/octet-stream" });
+    saveAs(file, "students.xlsx");
+  };
+
+  if (loading) return <h2>Loading Students...</h2>;
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div style={{ padding: "20px" }}>
+      <h1>Students Table</h1>
+
+      <StudentForm
+        addStudent={addStudent}
+        updateStudent={updateStudent}
+        editing={editing}
+      />
+
+      <button onClick={downloadExcel}>Download Excel</button>
+
+      <StudentTable
+        students={students}
+        deleteStudent={deleteStudent}
+        editStudent={setEditing}
+      />
     </div>
   );
 }
