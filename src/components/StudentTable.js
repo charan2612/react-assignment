@@ -9,7 +9,7 @@ function StudentTable({ students, deleteStudent, editStudent }) {
           <th>Name</th>
           <th>Email</th>
           <th>Age</th>
-          <th>Actions</th>
+      <th>Actions</th>
         </tr>
       </thead>
 

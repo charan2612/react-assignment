@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import "./App.css";
 import StudentTable from "./components/StudentTable";
 import StudentForm from "./components/StudentForm";
 import { initialStudents } from "./data";
@@ -46,14 +47,18 @@ function App() {
       type: "array",
     });
 
-    const file = new Blob([excelBuffer], { type: "application/octet-stream" });
+    const file = new Blob([excelBuffer], {
+      type: "application/octet-stream",
+    });
+
     saveAs(file, "students.xlsx");
   };
 
-  if (loading) return <h2>Loading Students...</h2>;
+  if (loading) return <h2 style={{textAlign:"center"}}>Loading Students...</h2>;
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div className="container">
+
       <h1>Students Table</h1>
 
       <StudentForm
@@ -62,13 +67,16 @@ function App() {
         editing={editing}
       />
 
-      <button onClick={downloadExcel}>Download Excel</button>
+      <button className="download-btn" onClick={downloadExcel}>
+        Download Excel
+      </button>
 
       <StudentTable
         students={students}
         deleteStudent={deleteStudent}
         editStudent={setEditing}
       />
+
     </div>
   );
 }
